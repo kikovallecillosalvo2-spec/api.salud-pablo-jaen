@@ -1,0 +1,266 @@
+newman
+
+API Salud - Laravel
+
+❏ 1. Públicos (registro y login)
+↳ Registro de paciente
+  POST http://127.0.0.1:8000/api/register [201 Created, 673B, 347ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 201
+  ✓  success = true
+  ✓  Se crea con rol paciente y sus datos biométricos
+
+↳ Registro de médico
+  POST http://127.0.0.1:8000/api/register [201 Created, 596B, 243ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 201
+  ✓  success = true
+  ✓  Se crea con rol médico
+
+↳ Registro con datos inválidos (422)
+  POST http://127.0.0.1:8000/api/register [422 Unprocessable Content, 780B, 26ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 422
+  ✓  success = false
+  ✓  data contiene los errores de validación
+
+↳ Registro con email ya existente (422)
+  POST http://127.0.0.1:8000/api/register [422 Unprocessable Content, 419B, 16ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 422
+  ✓  success = false
+  ✓  Error en el campo email
+
+↳ Login con credenciales incorrectas (401)
+  POST http://127.0.0.1:8000/api/login [401 Unauthorized, 347B, 238ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 401
+  ✓  success = false
+  ✓  No devuelve token
+
+↳ Login paciente (Juan Pérez)
+  POST http://127.0.0.1:8000/api/login [200 OK, 792B, 257ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Devuelve un token Bearer
+
+↳ Login paciente 2 (María López)
+  POST http://127.0.0.1:8000/api/login [200 OK, 774B, 252ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+
+↳ Login médico (Dra. Laura Martínez)
+  POST http://127.0.0.1:8000/api/login [200 OK, 725B, 240ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  El usuario es médico
+
+❏ 2. Middlewares (token y rol)
+↳ Sin token (401)
+  GET http://127.0.0.1:8000/api/paciente/datos [401 Unauthorized, 313B, 11ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 401
+  ✓  success = false
+
+↳ Token inválido (401)
+  GET http://127.0.0.1:8000/api/paciente/datos [401 Unauthorized, 325B, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 401
+  ✓  success = false
+
+↳ Token por cabecera X-API-Token
+  GET http://127.0.0.1:8000/api/me [200 OK, 604B, 12ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+
+↳ Token por parámetro ?token=
+  GET http://127.0.0.1:8000/api/me?token=88GlWUYSUkylytUhLX8HegoAOm2MpQaaI2wuwIktkYm2gyRPP2ZAFBxQuoYZMWbY [200 OK, 604B, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+
+↳ Paciente en ruta de médico (403)
+  GET http://127.0.0.1:8000/api/medico/pacientes [403 Forbidden, 319B, 14ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 403
+  ✓  success = false
+
+↳ Paciente intenta añadir historial (403)
+  POST http://127.0.0.1:8000/api/medico/pacientes/3/historial [403 Forbidden, 319B, 11ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 403
+  ✓  success = false
+
+❏ 3. Paciente (requiere token)
+↳ Mis datos (me)
+  GET http://127.0.0.1:8000/api/me [200 OK, 604B, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Es Juan Pérez
+
+↳ Mis datos médicos e historial
+  GET http://127.0.0.1:8000/api/paciente/datos [200 OK, 1.92kB, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Incluye ficha e historial
+  ✓  Solo ve su propio historial
+
+↳ Mi historial
+  GET http://127.0.0.1:8000/api/paciente/historial [200 OK, 1.57kB, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Cada entrada tiene fecha, diagnóstico, tratamiento y médico
+
+↳ Mi historial filtrado por fechas
+  GET http://127.0.0.1:8000/api/paciente/historial?desde=2026-06-01&hasta=2026-12-31 [200 OK, 1.12kB, 12ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Todas las entradas están en el rango
+
+↳ Actualizar peso y altura
+  PATCH http://127.0.0.1:8000/api/paciente/biometria [200 OK, 618B, 13ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Peso actualizado
+
+↳ Actualizar solo el peso
+  PATCH http://127.0.0.1:8000/api/paciente/biometria [200 OK, 602B, 15ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Altura sin cambios
+
+↳ Actualizar biometría sin datos (422)
+  PATCH http://127.0.0.1:8000/api/paciente/biometria [422 Unprocessable Content, 417B, 9ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 422
+  ✓  success = false
+
+↳ Actualizar con valores fuera de rango (422)
+  PATCH http://127.0.0.1:8000/api/paciente/biometria [422 Unprocessable Content, 422B, 11ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 422
+  ✓  success = false
+
+❏ 4. Médico (token + rol médico)
+↳ Listado de pacientes
+  GET http://127.0.0.1:8000/api/medico/pacientes [200 OK, 644B, 13ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Solo aparecen pacientes
+
+↳ Buscar paciente por apellido
+  GET http://127.0.0.1:8000/api/medico/pacientes?buscar=López [200 OK, 411B, 9ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Encuentra a María López
+
+↳ Ficha e historial completo de un paciente
+  GET http://127.0.0.1:8000/api/medico/pacientes/3 [200 OK, 1.92kB, 11ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Incluye ficha completa e historial
+
+↳ Añadir entrada al historial
+  POST http://127.0.0.1:8000/api/medico/pacientes/3/historial [201 Created, 735B, 12ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 201
+  ✓  success = true
+  ✓  Entrada firmada por el médico autenticado
+
+↳ Comprobar la nueva entrada en la ficha
+  GET http://127.0.0.1:8000/api/medico/pacientes/3 [200 OK, 2.35kB, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Contiene la entrada creada
+
+↳ Añadir entrada sin diagnóstico (422)
+  POST http://127.0.0.1:8000/api/medico/pacientes/3/historial [422 Unprocessable Content, 441B, 18ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 422
+  ✓  success = false
+  ✓  Errores en diagnostico y fecha
+
+↳ Modificar alergias del paciente
+  PUT http://127.0.0.1:8000/api/medico/pacientes/3/alergias [200 OK, 630B, 13ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Alergias actualizadas
+
+↳ Modificar alergias con formato incorrecto (422)
+  PUT http://127.0.0.1:8000/api/medico/pacientes/3/alergias [422 Unprocessable Content, 366B, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 422
+  ✓  success = false
+
+↳ El paciente ve sus nuevas alergias
+  GET http://127.0.0.1:8000/api/paciente/datos [200 OK, 2.36kB, 11ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+  ✓  Incluye Látex
+
+↳ Paciente inexistente (404)
+  GET http://127.0.0.1:8000/api/medico/pacientes/999999 [404 Not Found, 292B, 12ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 404
+  ✓  success = false
+
+↳ Un médico no es un paciente (404)
+  GET http://127.0.0.1:8000/api/medico/pacientes/1 [404 Not Found, 292B, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 404
+  ✓  success = false
+
+❏ 5. Logout
+↳ Logout del paciente 2
+  POST http://127.0.0.1:8000/api/logout [200 OK, 304B, 13ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 200
+  ✓  success = true
+
+↳ Usar el token revocado (401)
+  GET http://127.0.0.1:8000/api/me [401 Unauthorized, 325B, 10ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 401
+  ✓  success = false
+
+↳ Ruta inexistente (404 JSON)
+  GET http://127.0.0.1:8000/api/no-existe [404 Not Found, 291B, 9ms]
+  ✓  Respuesta JSON con estructura unificada (success, message, data)
+  ✓  Código HTTP 404
+  ✓  success = false
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                36 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                72 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               130 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.7s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 17.7kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 53ms [min: 9ms, max: 347ms, s.d.: 94ms] │
+└────────────────────────────────────────────────────────────────┘
