@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "kikovallecillosalvo2-spec/api-salud-laravel",
+    "name": "kikovallecillosalvo2-spec/api.salud-pablo-jaen",
     "type": "project",
     "description": "API REST en Laravel que simula la gestión de datos médicos de un servicio público de salud (autenticación por token, roles paciente/médico).",
     "keywords": [

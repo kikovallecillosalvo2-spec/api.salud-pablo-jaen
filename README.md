@@ -19,8 +19,8 @@ API REST en **Laravel 12** que simula la gestión de datos médicos de un servic
 - PHP 8.2 o superior (extensiones `pdo_sqlite`, `mbstring`, `openssl`) y Composer. Con **Laravel Herd** ya está todo.
 
 ```bash
-git clone https://github.com/kikovallecillosalvo2-spec/api-salud-laravel.git
-cd api-salud-laravel
+git clone https://github.com/kikovallecillosalvo2-spec/api.salud-pablo-jaen.git
+cd api.salud-pablo-jaen
 composer setup          # composer install + .env + APP_KEY + SQLite + migraciones + seeders
 php artisan serve       # http://127.0.0.1:8000
 ```
